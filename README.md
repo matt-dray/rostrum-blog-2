@@ -27,8 +27,8 @@ De Palma](https://adrianadepalma.com/).
 
 ## Posts
 
-🆕 The latest post: [Little update
-plates](https://www.rostrum.blog/posts/2026-09-18-update-tapas).
+🆕 The latest post: [MySpace taught me
+HTML](https://www.rostrum.blog/posts/2026-12-01-personal-refresh).
 
 <details>
 
@@ -39,6 +39,7 @@ plates](https://www.rostrum.blog/posts/2026-09-18-update-tapas).
 
 |  | Date | Title |
 |:---|:---|:---|
+| 199 | 2026-12-01 | [MySpace taught me HTML](https://www.rostrum.blog/posts/2026-12-01-personal-refresh) |
 | 198 | 2026-09-18 | [Little update plates](https://www.rostrum.blog/posts/2026-09-18-update-tapas) |
 | 197 | 2026-09-17 | [Ghosts of spreadsheets past](https://www.rostrum.blog/posts/2026-09-17-spreadsheet-ghosts) |
 | 196 | 2026-06-06 | [Get the gist of jot](https://www.rostrum.blog/posts/2026-06-06-jot-gist) |
@@ -244,8 +245,8 @@ plates](https://www.rostrum.blog/posts/2026-09-18-update-tapas).
 
 ## Rate
 
-🔢 The blog has had 198 posts in the (roughly) 8.4 years between the
-first (2018-04-14) and latest (2026-09-18):
+🔢 The blog has had 199 posts in the (roughly) 8.6 years between the
+first (2018-04-14) and latest (2026-12-01):
 
 <img src="README_files/figure-gfm/plot-out-1.png" alt="A 2D chart where each point represents a published blog post on a Y axis of time spanning from 2018 to the present."  />
 
@@ -261,6 +262,6 @@ first (2018-04-14) and latest (2026-09-18):
 
 ## Last update
 
-🕒 2026-09-25 at 11:48.
+🕒 2026-12-01 at 22:41.
 
 </div>
