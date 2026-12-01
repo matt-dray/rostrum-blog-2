@@ -1,0 +1,96 @@
+---
+title: "MySpace taught me HTML"
+date: 2026-12-01
+slug: "personal-refresh"
+categories:
+  - css
+  - html
+  - personal-site
+---
+
+![tigs.bmp](resources/tigs.bmp){fig-align="left" fig-alt="A pixellated Game Boy Camera image of a tabby cat in profile, squinting slightly in a sunbeam."}
+
+## tl;dr
+
+I dumbed down my personal website.
+Perhaps to relive my fading youth?
+
+## My friend Tom
+
+As a lad in the 2000s[^rose], our school[^college] pushed cutting-edge mouse-powered web-building technologies on us, like Macromedia DreamWeaver[^dreamweaver].
+
+The greatest means of code-based rebellion for me and my cool buds was preparing sweet [MySpace](https://en.wikipedia.org/wiki/Myspace) themes[^lj] using Hyper Text Markup Language (HTML).
+
+By which I mean we committed criminal abuse of tags so accessibility-unaware that browsers refuse to honour them in 2026, like `<marquee>`and `<blink>`[^scp].
+
+## Markdown and out
+
+Over the years since then I've written a bunch of incidental HTML here-and-there.
+Mostly using (R) Markdown that's rendered conveniently into HTML on my behalf.
+
+But I can't really remember preparing an HTML website from scratch in that time.
+
+So, given I wanted to rewrite my small personal website anyway, I thought I'd strip it right back.
+
+## Getting hyper
+
+The [previous incarnation](https://github.com/matt-dray/personal-site) of the site was a dumping ground for all (and I really mean all) the weird (and I really mean weird) sideprojects and half-finished (and I really mean half-finished) concepts I've ploughed through in the past decade[^postcard].
+
+I'm proud (mostly?) of these (largely low-quality) forays, but I'd rather focus on a few highlights that have greatest meaning to me.
+
+And as part of trimming the content, why not simplify the infrastructure?
+
+I'd been using [Quarto](https://quarto.org/), which is a great and powerful system.
+But it's kind of overkill for a simple site like this.
+
+So I've rewritten it with just a few HTML pages and minimal CSS[^html].
+Just a tiny static website, like in the good old days.
+
+## Remember typing?
+
+And this type of vanilla thing is easily created with help from [W3schools](https://www.w3schools.com/html/default.asp) and simple DuckDuckGo searches.
+
+I've learnt a bunch of little things along the way.
+For example, you can:
+
+* simply <s>steal</s> borrow the excellent [Simple CSS](https://simplecss.org/) from [Kev Quirk](https://kevquirk.com/) for your base theme and write custom CSS to tweak it
+* use `@media (prefers-color-scheme: dark) {}` to set darkmode `var()` variants
+* use `text-transform: uppercase;` to render text in uppercase without needing to type it out in ALL CAPS
+* [prevent line-breaks](https://stackoverflow.com/questions/19212188/avoid-line-break-between-html-elements/23940661#23940661) for icons that need to stick to some text (e.g. little arrows that indicate an external link)
+
+I thought about serving the site directly from GitHub Pages, but it was easy enough to point my existing Netlify project from [the old repo](https://github.com/matt-dray/personal-site) to [the new repo](https://github.com/matt-dray/personal-site-2).
+
+Anyway, whatever, this is a start.
+I'm certain I'll make changes to content and design in future.
+
+## World Weird Web
+
+What actually prompted this?[^crisis]
+
+I've been enjoying the resurgence of the old/small/indie web through platforms like [bubbles.town](https://bubbles.town/), initiatives like [`/now` pages](https://nownownow.com/about) and experiments in the recent [Weird Web October](https://weirdweboctober.website/).
+
+I was inspired to get a bit more artisanal with my web presence[^social].
+For now I'm keeping things extremely simple, but I recognise the possibilities are huge.
+
+Will this new site require more effort to upkeep in future?
+Hahaha, yeah, maybe.
+But that's part of the fun, eh.
+
+### Environment {.appendix}
+
+<details><summary>Session info</summary>
+```{r sessioninfo, eval=TRUE, echo=FALSE}
+cat("Last rendered:", format(Sys.time(), usetz = TRUE))
+sessionInfo()
+```
+</details>
+
+[^scp]: Fortunately, the SCP Foundation considers the `<marquee><blink>` combination a neutralised object.
+[^rose]: I'm trying to avoid a 'back in my day' mentality here, but do rose-tinted spectacles even work when you're colourblind?
+[^lj]: And themes we made for [LiveJournal](https://en.wikipedia.org/wiki/LiveJournal) as well, but that's now owned by Russia or something? But then MySpace was owned by Justin Timberlake at some point, so.
+[^dreamweaver]: _[Author, dreamweaver, visionary. Plus actor.](https://en.wikipedia.org/wiki/Garth_Marenghi%27s_Darkplace)_
+[^college]: Ironically, a so-called '[Specialist Computing College](https://en.wikipedia.org/wiki/Mathematics_and_Computing_College_(United_Kingdom_specialist_schools_programme))', which closed down forever a few years after we left, presumably because of terrible performance.
+[^social]: Especially as someone who doesn't really have a social media presence.
+[^crisis]: Aside from the impending midlife crisis.
+[^html]: For now. In future I may use this site as a vehicle for learning some more JavaScript or Python.
+[^postcard]: It wasn't always this bad. In fact, originally it was just [a single-page 'postcard'](../2020-12-08-postcard/).
