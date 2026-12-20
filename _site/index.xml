@@ -10,7 +10,680 @@
 <atom:link href="https://www.rostrum.blog/index.xml" rel="self" type="application/rss+xml"/>
 <description>Realised showerthoughts about R and Python mostly</description>
 <generator>quarto-1.8.27</generator>
-<lastBuildDate>Tue, 01 Dec 2026 00:00:00 GMT</lastBuildDate>
+<lastBuildDate>Sun, 20 Dec 2026 00:00:00 GMT</lastBuildDate>
+<item>
+  <title>J-O-G-O-N</title>
+  <dc:creator>Matt Dray</dc:creator>
+  <link>https://www.rostrum.blog/posts/2026-12-20-jog-on/</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<div class="quarto-layout-panel" data-layout-ncol="5">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/letter-1-j.jpeg" class="img-fluid" alt="The first letter of a street sign, which is sans-serif black 'j'."></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/letter-2-o.jpeg" class="img-fluid" alt="The first letter of a dirty street sign, which is a black serif 'o'."></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/letter-3-g.jpeg" class="img-fluid" alt="The first letter of a wet street sign, which is black serif 'g'."></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/letter-4-o.jpeg" class="img-fluid" alt="The first letter of a wet street sign, which is a black serif 'o'."></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/letter-5-n.jpeg" class="img-fluid" alt="The first letter of a street sign, which is a thick black sans-serif 'n'."></p>
+</div>
+</div>
+</div>
+<section id="tldr" class="level2">
+<h2 class="anchored" data-anchor-id="tldr">tl;dr</h2>
+<p>Let’s go outside as a little Christmas treat. But only when you’ve finished your programming.</p>
+</section>
+<section id="challenge" class="level2">
+<h2 class="anchored" data-anchor-id="challenge">Challenge</h2>
+<p>Harry Morgan is a semi-casual non-elite runner with a penchant for electric orange outerwear. He runs (haha) <a href="https://www.youtube.com/@thisisjogon/">the Jog On YouTube channel</a>.</p>
+<p>This month he’s organised a <a href="https://www.youtube.com/shorts/uMsGyYo0mGk">street sign challenge</a>. The stipulations are to:</p>
+<ol type="1">
+<li>Visit a street with each letter of the words ‘JOG ON’, in that order and including two unique instances for ‘O’.</li>
+<li>Take a clear photograph of yourself with each street sign.</li>
+<li>Complete the task on a single run between 17 and 20 December and upload to Strava.</li>
+</ol>
+<p>I’m giving it a go, but with some personal stipulations to:</p>
+<ol type="1">
+<li>Stay within <a href="https://en.wikipedia.org/wiki/London_Borough_of_Enfield">my north-London borough of Enfield</a>.<sup>1</sup></li>
+<li>Travel about a half-marathon distance (21.1 km) or less, ideally.<sup>2</sup></li>
+<li>Not actually enter, because I don’t use Strava and have no interest in sweat-ridden selfies.</li>
+</ol>
+</section>
+<section id="process" class="level2">
+<h2 class="anchored" data-anchor-id="process">Process</h2>
+<p>You could scour a map to find candidate streets, yes. But you’ve visited this blog before and you know that’s not how we do things around here.</p>
+<p>We’re going to do it programmatically with R. Basically:</p>
+<ol type="1">
+<li>Use <a href="https://docs.ropensci.org/osmdata/">the {osmdata} package</a> to query for candidate streets from <a href="https://wiki.openstreetmap.org/wiki/Overpass_API">the Overpass API</a>, which serves <a href="https://www.openstreetmap.org">OpenStreetMap</a> data.</li>
+<li>Isolate streets starting with J, O, G or N using a simple regular expression (e.g.&nbsp;<code>^J</code> means ‘starts with a J’).</li>
+<li>Sample one street for each letter without replacement.</li>
+<li>Map it to gauge doability.</li>
+</ol>
+<section id="functions" class="level3">
+<h3 class="anchored" data-anchor-id="functions">Functions</h3>
+<p>Let’s prepare some functions.</p>
+<p>We might as well make this process a bit more generic so you could input any string, not just ‘JOG ON’. So we need methods to (a) clean up an input string and extract the letters and (b) build a regular expression that finds the set of words starting with these letters.<sup>3</sup></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1">get_letters <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">string =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"JoG ?On"</span>) {</span>
+<span id="cb1-2">  string <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb1-3">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">gregexpr</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"[[:alpha:]]"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">text =</span> _) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb1-4">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">regmatches</span>(string, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">m =</span> _) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb1-5">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">unlist</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb1-6">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tolower</span>()</span>
+<span id="cb1-7">}</span>
+<span id="cb1-8"></span>
+<span id="cb1-9">build_rx <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(lets) {</span>
+<span id="cb1-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"^("</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">unique</span>(lets), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">collapse =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"|"</span>), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">")"</span>)</span>
+<span id="cb1-11">}</span></code></pre></div></div>
+</div>
+<p>You can install {osmdata} from CRAN with <code>install.packages("osmdata")</code>, for example. We can use it to build our query, which starts by filtering for ‘highways’ before selecting ones that have the desired starting letters.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">get_hways <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(where, rx) {</span>
+<span id="cb2-2">  where <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-3">    osmdata<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">opq</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">osm_types =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"way"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-4">    osmdata<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">add_osm_feature</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">key =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"highway"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-5">    osmdata<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">add_osm_feature</span>(</span>
+<span id="cb2-6">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">key =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"name"</span>,</span>
+<span id="cb2-7">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">value =</span> rx,</span>
+<span id="cb2-8">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">value_exact =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>,</span>
+<span id="cb2-9">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">match_case =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb2-10">    )</span>
+<span id="cb2-11">}</span></code></pre></div></div>
+</div>
+<p>And then we need to iterate over the letters of the target word and sample a street from each.</p>
+<p>I’ve chosen to create a pool of street names and an empty vector to fill, then to iterate over the index of each letter (because the letters aren’t unique) to sample a street and assign it to the relevant slot in the vector.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">sample_streets <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(result, lets) {</span>
+<span id="cb3-2">  pool <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> result<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>osm_lines<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>name <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tolower</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">unique</span>()</span>
+<span id="cb3-3">  selections <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rep</span>(<span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NA_character_</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">length</span>(lets)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">setNames</span>(lets)</span>
+<span id="cb3-4"></span>
+<span id="cb3-5">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> (i <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">seq</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">length</span>(lets))) {</span>
+<span id="cb3-6">    letter_pool <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> pool[<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">startsWith</span>(pool, lets[i])]</span>
+<span id="cb3-7">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">length</span>(letter_pool) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) {</span>
+<span id="cb3-8">      selected <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> letter_pool <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sample</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span>
+<span id="cb3-9">      pool <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> pool[pool <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!=</span> selected]</span>
+<span id="cb3-10">      selections[i] <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> selected</span>
+<span id="cb3-11">    }</span>
+<span id="cb3-12">  }</span>
+<span id="cb3-13"></span>
+<span id="cb3-14">  selections</span>
+<span id="cb3-15">}</span></code></pre></div></div>
+</div>
+<p>Is this an elegant approach? Not really, but it works.<sup>4</sup></p>
+</section>
+<section id="execute" class="level3">
+<h3 class="anchored" data-anchor-id="execute">Execute</h3>
+<p>Now to string it all together.</p>
+<p>First, it’s good practice to identify yourself to the API with a user-agent string (replace with your own, of course).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">options</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">osmdata.user_agent =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Matt Dray (rostrum.blog)"</span>)</span></code></pre></div></div>
+</div>
+<p>Now to query the API. Remember: be nice to the API maintainers. Ask for only what you need and don’t keep hammering the servers. At busy times, you may be timed out (code 504).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">lets <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">get_letters</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"JOG ON"</span>)</span>
+<span id="cb5-2">rx <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">build_rx</span>(lets)</span>
+<span id="cb5-3">query <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">get_hways</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"enfield uk"</span>, rx) </span>
+<span id="cb5-4">(result <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> osmdata<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">osmdata_sf</span>(query))</span></code></pre></div></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Waiting 14.9997308254242 seconds</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Object of class 'osmdata' with:
+                 $bbox : 51.6120851,-0.1210175,51.6920851,-0.0410175
+        $overpass_call : The call submitted to the overpass API
+                 $meta : metadata including timestamp and version numbers
+           $osm_points : 'sf' Simple Features Collection with 3605 points
+            $osm_lines : 'sf' Simple Features Collection with 843 linestrings
+         $osm_polygons : 'sf' Simple Features Collection with 3 polygons
+       $osm_multilines : NULL
+    $osm_multipolygons : NULL</code></pre>
+</div>
+</div>
+<p>Out pops <a href="https://en.wikipedia.org/wiki/Simple_Features">a simple-features object</a> that contains geometries for the streets that matched the query.</p>
+<p>Now we can randomly select one street name for each of our desired letters. I chose an apt seed value and let ’er rip.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">set.seed</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2026</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># same result every time</span></span>
+<span id="cb8-2">(sampled <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sample_streets</span>(result, lets))</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                   j                    o                    g 
+          "jaycroft"       "oxford close"   "granville avenue" 
+                   o                    n 
+      "orchard road" "new river crescent" </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="geography" class="level2">
+<h2 class="anchored" data-anchor-id="geography">Geography</h2>
+<p>Okay, but where are these? How about routing between them programmatically?</p>
+<section id="locations" class="level3">
+<h3 class="anchored" data-anchor-id="locations">Locations</h3>
+<p>First, we can grab the borough boundary from <a href="https://geoportal.statistics.gov.uk/">the Open Geography Portal</a>, thanks to <a href="https://francisbarton.github.io/boundr/">Fran’s {boundr} package</a>, which you can install <a href="https://codeberg.org/francisbarton/boundr">from Codeberg</a> like <code>pak::pak("https://codeberg.org/francisbarton/boundr")</code>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1">en_bound <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">suppressMessages</span>(</span>
+<span id="cb10-2">  boundr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bounds</span>(</span>
+<span id="cb10-3">    <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lad"</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># local authority district</span></span>
+<span id="cb10-4">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">within_names =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Enfield"</span>,</span>
+<span id="cb10-5">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">lookup_year =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2025</span>, <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># latest</span></span>
+<span id="cb10-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">opts =</span> boundr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">opts</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">resolution =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"BSC"</span>) <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 200m resolution</span></span>
+<span id="cb10-7">  )</span>
+<span id="cb10-8">)</span></code></pre></div></div>
+</div>
+<p>Then we can filter the geographic dataset for the geometries corresponding to our five sampled streets. We can create a label with their name and visiting order too.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1">street_lines <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> result<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>osm_lines[</span>
+<span id="cb11-2">  result<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>osm_lines<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>name <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> tools<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">toTitleCase</span>(sampled),</span>
+<span id="cb11-3">]</span>
+<span id="cb11-4"></span>
+<span id="cb11-5">street_lines<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>street_number <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">match</span>(street_lines<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>name, tools<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">toTitleCase</span>(sampled))</span>
+<span id="cb11-6">street_lines<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>label_text <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">with</span>(street_lines, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(street_number, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">": "</span>, name))</span></code></pre></div></div>
+</div>
+<p>And so here’s a bog-standard <a href="https://leafletjs.com/">Leaflet map</a> to show where they are.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1">leaflet<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">leaflet</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb12-2">  leaflet<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">addProviderTiles</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"OpenStreetMap.Mapnik"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb12-3">  leaflet<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">addPolygons</span>(</span>
+<span id="cb12-4">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> en_bound,</span>
+<span id="cb12-5">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"black"</span>, </span>
+<span id="cb12-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">opacity =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span>,</span>
+<span id="cb12-7">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fillOpacity =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb12-8">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb12-9">  leaflet<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">addPolylines</span>(</span>
+<span id="cb12-10">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> street_lines,</span>
+<span id="cb12-11">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">weight =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">10</span>,</span>
+<span id="cb12-12">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">opacity =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>,</span>
+<span id="cb12-13">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">color =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"red"</span>,</span>
+<span id="cb12-14">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>label_text,</span>
+<span id="cb12-15">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labelOptions =</span> leaflet<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labelOptions</span>(</span>
+<span id="cb12-16">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">style =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"font-size"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"16px"</span>)</span>
+<span id="cb12-17">    )</span>
+<span id="cb12-18">  )</span></code></pre></div></div>
+<div class="cell-output-display">
+<div class="leaflet html-widget html-fill-item" id="htmlwidget-a3af841e2b396157924e" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-a3af841e2b396157924e">{"x":{"options":{"crs":{"crsClass":"L.CRS.EPSG3857","code":null,"proj4def":null,"projectedBounds":null,"options":{}}},"calls":[{"method":"addProviderTiles","args":["OpenStreetMap.Mapnik",null,null,{"errorTileUrl":"","noWrap":false,"detectRetina":false}]},{"method":"addPolygons","args":[[[[{"lng":[-0.0838890947992951,-0.0620889586137036,-0.0489357742453957,-0.0333920793634692,-0.011918675972722,-0.0103284006308653,-0.009831423056554199,-0.0118372625696545,-0.0122596870547121,-0.0147800744979147,-0.0168090819163363,-0.0233926028915014,-0.0240246173705617,-0.0259377705220752,-0.0353224501907725,-0.0339466520484612,-0.041390716789704,-0.0674769277034504,-0.0855999001635884,-0.0974662374519385,-0.114451348824525,-0.115623936822363,-0.13870599645949,-0.144495116086128,-0.142033436761903,-0.132382695136261,-0.129093931888576,-0.138390317321999,-0.142287195835033,-0.152121725260164,-0.149867893303145,-0.154731838818758,-0.175562038131118,-0.185418360023203,-0.181960815257973,-0.176385934213631,-0.172473163038003,-0.163503792160564,-0.163493271974568,-0.149431383149735,-0.118204562432587,-0.105779139838692,-0.0838890947992951],"lat":[51.6899133868051,51.6829766795278,51.6840170093107,51.6824944721392,51.6808778146614,51.676664669463,51.6617704500407,51.6488475099899,51.6462286962719,51.6367387862758,51.6335288973903,51.6252784380583,51.6246439645404,51.6217428218387,51.6129842497683,51.6095038598729,51.6056467844159,51.6086398911521,51.6084732943909,51.6085174702093,51.6084025448945,51.6084221369268,51.6101857862517,51.6155090116222,51.6162803122325,51.6271929262389,51.632265448032,51.6365264455948,51.6393104418939,51.6458006760437,51.6488102884478,51.6555451442674,51.6605995779034,51.6635363042697,51.6686831946979,51.6726449807655,51.6730913561081,51.6859229089176,51.6881150787478,51.685509368477,51.6890661297212,51.6918756442007,51.6899133868051]}]]],null,null,{"interactive":true,"className":"","stroke":true,"color":"black","weight":5,"opacity":0.5,"fill":true,"fillColor":"black","fillOpacity":0,"smoothFactor":1,"noClip":false},null,null,null,{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]},{"method":"addPolylines","args":[[[[{"lng":[-0.1013812,-0.1009949,-0.1006087,-0.1005974,-0.1002868,-0.1002908,-0.1003684,-0.1003877,-0.10066,-0.100741,-0.1007845,-0.1008286,-0.1008463,-0.1008538,-0.100864,-0.1008662,-0.100802],"lat":[51.617662,51.6180084,51.6183548,51.6183712,51.6188211,51.6191257,51.6193066,51.6193508,51.619782,51.6199731,51.6200896,51.6202779,51.6205563,51.6206148,51.6210204,51.6213391,51.6216405]}]],[[{"lng":[-0.0469383,-0.0453811,-0.0444256,-0.0438112,-0.0433088],"lat":[51.6424095,51.6422719,51.6421827,51.6421391,51.6420928]}]],[[{"lng":[-0.0553449,-0.0549672,-0.0546649,-0.0544093],"lat":[51.6274162,51.6273363,51.6276975,51.6280076]}]],[[{"lng":[-0.0498088,-0.0488833],"lat":[51.6223755,51.6239498]}]],[[{"lng":[-0.1024645,-0.1024183,-0.1024097,-0.1024269,-0.1024869,-0.1025127,-0.1025127,-0.1024869,-0.102444,-0.1023839,-0.1023324,-0.1022724,-0.1022552,-0.1022234],"lat":[51.6622843,51.6622361,51.6621668,51.662071,51.6620178,51.6619699,51.6619326,51.6619006,51.661874,51.6618208,51.6617782,51.6617516,51.6617303,51.6616731]}]],[[{"lng":[-0.100802,-0.1007773,-0.1006301,-0.1004102],"lat":[51.6216405,51.6217234,51.6221517,51.6224958]}]],[[{"lng":[-0.1003921,-0.1003884,-0.10038],"lat":[51.6225259,51.6225306,51.6225412]}]],[[{"lng":[-0.1004102,-0.1003996,-0.1003921],"lat":[51.6224958,51.6225135,51.6225259]}]]],null,null,{"interactive":true,"className":"","stroke":true,"color":"red","weight":10,"opacity":0.8,"fill":false,"fillColor":"red","fillOpacity":0.2,"smoothFactor":1,"noClip":false},null,null,["5: New River Crescent","4: Orchard Road","2: Oxford Close","3: Granville Avenue","1: Jaycroft","5: New River Crescent","5: New River Crescent","5: New River Crescent"],{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"style":{"font-size":"16px"},"className":"","sticky":true},null]}],"limits":{"lat":[51.6056467844159,51.6918756442007],"lng":[-0.185418360023203,-0.009831423056554199]}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+<p>The borough boundary is shown in black. The streets are red lines, which you can hover over for their visiting-order number and name.</p>
+</section>
+<section id="routing" class="level3">
+<h3 class="anchored" data-anchor-id="routing">Routing</h3>
+<p>Turns out routing is Fairly Tricky.</p>
+<p>We returned linestrings from Overpass. But some streets are represented by more than one linestring. Which is the ‘right’ one? Doesn’t it depend which end of the street works best for a given routing? What if I know about an alternate bit of routing that’s nicer to run?</p>
+<p>I’ll leave this as a challenge for the reader.</p>
+<p>Instead, I’m going to load these locations into an <a href="https://maps.app.goo.gl/DCAXrCApGBWFAmDM9">Online Mapping Service</a> to give me a rough route that I’ll tweak on the fly.<sup>5</sup> Sacrilege, I know.</p>
+</section>
+</section>
+<section id="gallery" class="level2">
+<h2 class="anchored" data-anchor-id="gallery">Gallery</h2>
+<p>And so I set out on this mild December morning.</p>
+<p>Below is my ‘proof’: a photo of each sign. Is this enough for you to believe me? Surely you trust me after all we’ve been through.</p>
+<p>I didn’t mention before, but there was also a bonus point for visiting a festively-named street. I fed a few ideas into Overpass and selected the first one that hit.<sup>6</sup></p>
+<p>Here’s the rogues’ gallery.</p>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/street-1-j.jpeg" class="img-fluid" alt="A UK street sign against a rhododendron bush. The street is 'Jaycroft'. The postcode outcode 'EN2' is printed in red in the lower-right."></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/street-2-o.jpeg" class="img-fluid" alt="A grubby UK street sign against a wooden fence. The street is 'Oxford Close'. The postcode outcode 'N9' is printed in red in the lower-right. It looks like the borough logo might be missing from the left-hand side of the sign."></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/street-3-g.jpeg" class="img-fluid" alt="A UK street sign against a the wall of a cornershop with graffiti. The street is 'Granville Avenue'. The Enfield borough logo is printed in red on the left, which is the word 'Enfield' under the mythical enfield beast. The postcode outcode 'N9' is printed in red in the lower-right."></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/street-4-o.jpeg" class="img-fluid" alt="A UK street sign against a wall, below a window. The street is 'Orchard Road'. The Enfield borough logo is printed in red on the left, which is the word 'Enfield' under the mythical enfield beast. The postcode outcode is 'EN3' is printed in red in the lower-right."></p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/street-5-n.jpeg" class="img-fluid" alt="A UK street sign on a brick wall. The street is called 'New River Crescent'. The postcode outcode 'N13' is printed in red in the lower-right."></p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
+<p><img src="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/street-6-star.jpeg" class="img-fluid" alt="A UK street sign in front of a wooden fence, but the nameplate is missing. Some traces of paste are left on the sign post."></p>
+</div>
+</div>
+</div>
+<p>Aahaha, uhoh. You’re going to have to really take my word for that bonus festive sign. It’s ‘Star Close’ if you were wondering.</p>
+</section>
+<section id="next" class="level2">
+<h2 class="anchored" data-anchor-id="next">Next</h2>
+<p>Handily, the route totalled just over a half-marathon distance.<sup>7</sup> I had to pull out the map a few times, but made decent time in the end.<sup>8</sup></p>
+<p>I think this is a good way of beating ‘run-route fatigue’ or to explore a new area. Maybe I’ll try ‘rostrum’ as the input word next time.</p>
+<p>Or perhaps I should visit <em>all</em> the streets next, <a href="https://youtu.be/1c8i5SABqwU?si=cLxiVgXmMJEEraHQ">like Tom7</a>?<sup>9</sup></p>
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section id="environment" class="level3 appendix"><h2 class="anchored quarto-appendix-heading">Environment</h2><div class="quarto-appendix-contents">
+
+<details>
+<summary>
+Session info
+</summary>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>Last rendered: 2026-12-20 15:36:17 GMT</code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R version 4.6.1 (2026-06-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS Sequoia 15.6.1
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib 
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
+
+time zone: Europe/London
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+ [1] s2_1.1.13               generics_0.1.4          class_7.3-23           
+ [4] xml2_1.6.0              KernSmooth_2.23-26      stringi_1.8.7          
+ [7] digest_0.6.39           magrittr_2.0.5          evaluate_1.0.5         
+[10] grid_4.6.1              timechange_0.4.0        fastmap_1.2.0          
+[13] jsonlite_2.0.0          e1071_1.7-17            DBI_1.3.0              
+[16] purrr_1.2.2             crosstalk_1.2.2         jquerylib_0.1.4        
+[19] httr2_1.3.0             cli_3.6.6               rlang_1.3.0            
+[22] units_1.0-1             boundr_0.3.99           osmdata_0.4.1          
+[25] withr_3.0.3             yaml_2.3.12             otel_0.2.0             
+[28] tools_4.6.1             dplyr_1.2.1             curl_7.1.0             
+[31] assertthat_0.2.1        vctrs_0.7.3             R6_2.6.1               
+[34] proxy_0.4-29            lifecycle_1.0.5         lubridate_1.9.5        
+[37] classInt_0.4-11         leaflet_2.2.3           snakecase_0.11.1       
+[40] stringr_1.6.0           leaflet.providers_3.0.0 htmlwidgets_1.6.4      
+[43] janitor_2.2.1           pkgconfig_2.0.3         pillar_1.11.1          
+[46] glue_1.8.1              Rcpp_1.1.2              sf_1.1-4               
+[49] xfun_0.60               tibble_3.3.1            tidyselect_1.2.1       
+[52] rstudioapi_0.19.0       knitr_1.51              htmltools_0.5.9        
+[55] rmarkdown_2.31          wk_0.9.5                compiler_4.6.1         </code></pre>
+</div>
+</div>
+</details>
+
+
+</div></section><section id="footnotes" class="footnotes footnotes-end-of-document"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>Bonus fact: <a href="https://en.wikipedia.org/wiki/Enfield_(heraldry)">an ‘enfield’ is a cryptid</a> that features on the Enfield coat of arms↩︎</p></li>
+<li id="fn2"><p>The borough is relatively large (for a London borough at least), so it’s quite possible that a random sample will exceed this distance.↩︎</p></li>
+<li id="fn3"><p>We’re using <code>lets</code> not <code>letters</code> because the latter is an existing function in R.↩︎</p></li>
+<li id="fn4"><p>Another option might be to <code>mapply()</code> a <code>sample()</code> call over (a) a list of starting-letter pools and (b) the count of letters appearing in the target words.↩︎</p></li>
+<li id="fn5"><p>I haven’t included my start and end locations, so the real trip is longer.↩︎</p></li>
+<li id="fn6"><p>Alas, there’s no ‘Eat-Your-Bodyweight-in-Roast-Dinner-and-Crash-Out-for-the-Rest-of-the-Afternoon Road’ nearby.↩︎</p></li>
+<li id="fn7"><p>A nice conclusion to running a half-marathon in each month of 2026.↩︎</p></li>
+<li id="fn8"><p>Right on time for second breakfast, as it happens. Phew.↩︎</p></li>
+<li id="fn9"><p>Mustn’t forget my sports onions.↩︎</p></li>
+</ol>
+</section><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></div></div></section></div> ]]></description>
+  <category>openstreetmap</category>
+  <category>r</category>
+  <category>sport</category>
+  <guid>https://www.rostrum.blog/posts/2026-12-20-jog-on/</guid>
+  <pubDate>Sun, 20 Dec 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/street-3-g.png" medium="image" type="image/png"/>
+</item>
 <item>
   <title>MySpace taught me HTML</title>
   <dc:creator>Matt Dray</dc:creator>
@@ -4836,119 +5509,6 @@ loaded via a namespace (and not attached):
   <guid>https://www.rostrum.blog/posts/2025-01-31-hexbase/</guid>
   <pubDate>Fri, 31 Jan 2025 00:00:00 GMT</pubDate>
   <media:content url="https://www.rostrum.blog/posts/2025-01-31-hexbase/resources/demo-hex.png" medium="image" type="image/png" height="167" width="144"/>
-</item>
-<item>
-  <title>A roguelike sprite randomiser with Shiny</title>
-  <dc:creator>Matt Dray</dc:creator>
-  <link>https://www.rostrum.blog/posts/2024-12-15-sprite-builder/</link>
-  <description><![CDATA[ 
-
-
-
-
-<div class="quarto-figure quarto-figure-left">
-<figure class="figure">
-<p><img src="https://www.rostrum.blog/posts/2024-12-15-sprite-builder/resources/sprites.gif" class="img-fluid figure-img" style="width:50.0%" alt="A web app titled 'roguelike sprite builder'. A 'reroll' button is pressed several times, which causes a 16-by-16 pixel character sprite to be regenerated with random hair, shirt, weapons, etc. There are additional buttons to download the image. The art is attributed to Kenney."></p>
-</figure>
-</div>
-<section id="tldr" class="level2">
-<h2 class="anchored" data-anchor-id="tldr">tl;dr</h2>
-<p>I made <a href="https://matt-dray.github.io/roguelike-sprite-builder/">a quick Shiny app</a> that generates randomised characters for your next roguelike game, made with parts designed by <a href="https://www.kenney.nl/">Kenney</a>.</p>
-</section>
-<section id="standing-on-the-shoulders-of-kenney" class="level2">
-<h2 class="anchored" data-anchor-id="standing-on-the-shoulders-of-kenney">Standing on the shoulders of Kenney</h2>
-<p><a href="https://www.kenney.nl/">Kenney</a> makes free (<a href="http://creativecommons.org/publicdomain/zero/1.0/">CC0</a>) assets for videogames, like <a href="https://www.kenney.nl/assets?search=tiny&amp;sort=update">the 16×16-pixel sprites</a> I used in <a href="https://www.rostrum.blog/posts/2024-07-14-tilebased/">a previous post</a>, where you could move a little character move around a procedural forest glade while being chased by a mouse.</p>
-<p>Kenney also has <a href="https://kenney.nl/assets/roguelike-characters">a roguelike characters pack</a> where you can create your own characters by mixing and matching bodies, clothes and weapons. I’ve had a stab at making <a href="https://github.com/matt-dray/r.oguelike">a toy roguelike in R</a> before, but the ‘art’ and interface were purely composed of text.</p>
-<p>With a long-term goal of creating a ‘real’ <a href="https://en.wikipedia.org/wiki/Roguelike">roguelike</a> game (<a href="https://www.rostrum.blog/posts/2023-04-02-splendid-r-games/">maybe in R?</a>), I made a small app to combine sprite parts randomly to create new characters. It’s a pretty simple implementation for now, but I’m recording its current state in case I never come back to it.</p>
-</section>
-<section id="an-applike" class="level2">
-<h2 class="anchored" data-anchor-id="an-applike">An ‘applike’</h2>
-<p>The app is made with Shiny, deployed for the browser with <a href="https://posit-dev.github.io/r-shinylive/">{shinylive}</a> and served with GitHub Pages. The source for the app is <a href="https://github.com/matt-dray/roguelike-sprite-builder/">on GitHub</a>. I’ve embedded it below, but you can also visit it in <a href="https://matt-dray.github.io/roguelike-sprite-builder/">a standalone window</a>. It might take a moment to load.</p>
-<iframe width="800" height="550" src="https://matt-dray.github.io/roguelike-sprite-builder/" title="roguelike-sprite-builder">
-</iframe>
-<p>Hit the reroll button to randomise the sprite parts. You can also download as PNG at 16×16 and 1024×1024 pixels or as an R-specific RDS file containing a nativeRaster representation of the sprite.</p>
-</section>
-<section id="going-rogue" class="level2">
-<h2 class="anchored" data-anchor-id="going-rogue">Going rogue</h2>
-<p>The basic approach was to:</p>
-<ol type="1">
-<li><a href="https://github.com/matt-dray/roguelike-sprite-builder/blob/main/data-raw/extract.R">‘Cut out’ and save each individual sprite part</a> from a single ‘spritesheet’.</li>
-<li>Select sprite parts at random given some weighting (bodies are always selected, but weapons aren’t).</li>
-<li>Store the part names in a <code>reactiveValues()</code> object so they can be called by the draw method (to display the sprite onscreen) and via the download options.</li>
-<li>Use <code>image_mosaic()</code> from <a href="https://docs.ropensci.org/magick/articles/intro.html#layers">the {magick package}</a> to print sprite parts on top of each other and store this as a nativeRaster object.</li>
-<li>Read the nativeRaster and use {grid} functions to draw it.</li>
-</ol>
-<p>Why not just draw the <code>image_mosaic()</code> object? Two reasons: I specifically want to download the nativeRaster version of the sprite (for later use in R) and because nativeRaster can then be used to produce an image at any size. The nativeRaster object is just a matrix of colour information, where each cell is a pixel of the image. That means you can re-plot it any size you want.</p>
-<p>Of course, I could use <a href="https://coolbutuseless.github.io/package/nara/index.html">{nara} by Mike</a> (coolbutuseless) to ‘blit’ sprite parts to a single object, but I had some trouble using the package in a {shinylive} context as its not on CRAN and the GitHub repo <a href="https://github.com/matt-dray/roguelike-sprite-builder/issues/15">doesn’t have any releases with the necessary WebAssembly binaries</a> (yet?).</p>
-<div class="tip">
-<p> <b>Note</b></p>
-<p>Mike points out that <a href="https://coolbutuseless.r-universe.dev/nara">{nara} is on R-universe</a>, which <a href="https://ropensci.org/blog/2023/11/17/runiverse-wasm/">builds WASM binaries for use by WebR applications</a> including {shinylive}. Totally forgot about this! Will give it a go.</p>
-</div>
-</section>
-<section id="expanding-the-inventory" class="level2">
-<h2 class="anchored" data-anchor-id="expanding-the-inventory">Expanding the inventory</h2>
-<p>As ever, there were some learning points, like how:</p>
-<ul>
-<li>I used <code>ignoreNULL = FALSE</code> in <code>shiny::bindEvent()</code> on the step that chooses sprite parts, so that a sprite is created on startup without the need for the user to click the reroll button</li>
-<li>there’s <a href="https://github.com/posit-dev/r-shinylive/tree/actions-v1/examples">a {shinylive} deployment GitHub Action</a> that can save the step of having to <code>shinylive::export()</code> your app whenever you make changes</li>
-<li>the Chrome browser appears to have a problem downloading the files when the buttons are clicked, so there is a workaround at time of writing that’s used in <a href="https://shinylive.io/r/examples/#r-file-download">one of the examples</a> on the {shinylive} website</li>
-</ul>
-<p>Even something this simple can be a learning experience.</p>
-</section>
-<section id="permadeath" class="level2">
-<h2 class="anchored" data-anchor-id="permadeath">Permadeath</h2>
-<p>Obviously this app is more of a proof-of-concept (as ever on this blog). It’s not particularly special or all that useful outside of my needs.</p>
-<p>Next steps might involve letting the user <a href="https://github.com/matt-dray/roguelike-sprite-builder/issues/1">select parts manually</a>, <a href="https://github.com/matt-dray/roguelike-sprite-builder/issues/5">styling and theming the app</a> and giving the sprites <a href="https://github.com/matt-dray/roguelike-sprite-builder/issues/9">a transparent background</a>.</p>
-<p>You can add a pull request <a href="https://github.com/matt-dray/roguelike-sprite-builder">to the GitHub repo</a> if this interests you. But beware, adventurer, I can’t promise my code is less labyrinthine than a classic Rogue dungeon.</p>
-
-</section>
-
-<div id="quarto-appendix" class="default"><section id="environment" class="level3 appendix"><h2 class="anchored quarto-appendix-heading">Environment</h2><div class="quarto-appendix-contents">
-
-<details>
-<summary>
-Session info
-</summary>
-<div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>Last rendered: 2024-12-24 08:57:34 GMT</code></pre>
-</div>
-<div class="cell-output cell-output-stdout">
-<pre><code>R version 4.4.2 (2024-10-31)
-Platform: aarch64-apple-darwin20
-Running under: macOS Ventura 13.2.1
-
-Matrix products: default
-BLAS:   /Library/Frameworks/R.framework/Versions/4.4-arm64/Resources/lib/libRblas.0.dylib 
-LAPACK: /Library/Frameworks/R.framework/Versions/4.4-arm64/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.0
-
-locale:
-[1] en_US.UTF-8/en_US.UTF-8/en_US.UTF-8/C/en_US.UTF-8/en_US.UTF-8
-
-time zone: Europe/London
-tzcode source: internal
-
-attached base packages:
-[1] stats     graphics  grDevices utils     datasets  methods   base     
-
-loaded via a namespace (and not attached):
- [1] htmlwidgets_1.6.4 compiler_4.4.2    fastmap_1.2.0     cli_3.6.3.9000   
- [5] tools_4.4.2       htmltools_0.5.8.1 rstudioapi_0.16.0 yaml_2.3.10      
- [9] rmarkdown_2.28    knitr_1.48        jsonlite_1.8.9    xfun_0.48        
-[13] digest_0.6.37     rlang_1.1.4       fontawesome_0.5.2 evaluate_1.0.1   </code></pre>
-</div>
-</div>
-</details>
-
-
-</div></section><section class="quarto-appendix-contents"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div id="quarto-reuse" class="quarto-appendix-contents"><div>CC BY-NC-SA 4.0</div></div></section></div> ]]></description>
-  <category>kenney</category>
-  <category>r</category>
-  <category>shiny</category>
-  <category>shinylive</category>
-  <guid>https://www.rostrum.blog/posts/2024-12-15-sprite-builder/</guid>
-  <pubDate>Sun, 15 Dec 2024 00:00:00 GMT</pubDate>
-  <media:content url="https://www.rostrum.blog/posts/2024-12-15-sprite-builder/resources/sprites.gif" medium="image" type="image/gif"/>
 </item>
 </channel>
 </rss>
