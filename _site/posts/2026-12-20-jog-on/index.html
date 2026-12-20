@@ -124,14 +124,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta property="og:description" content="Realised showerthoughts about R and Python mostly">
 <meta property="og:image" content="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/street-3-g.png">
 <meta property="og:site_name" content="rostrum.blog">
-<meta property="og:image:height" content="1567">
-<meta property="og:image:width" content="2786">
 <meta name="twitter:title" content="J-O-G-O-N – rostrum.blog">
 <meta name="twitter:description" content="Realised showerthoughts about R and Python mostly">
 <meta name="twitter:image" content="https://www.rostrum.blog/posts/2026-12-20-jog-on/resources/street-3-g.png">
 <meta name="twitter:creator" content="@mattdray">
-<meta name="twitter:image-height" content="1567">
-<meta name="twitter:image-width" content="2786">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 
@@ -226,19 +222,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-layout-panel" data-layout-ncol="5">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
-<p><img src="resources/letter-1-j.png" class="img-fluid" alt="The first letter of a street sign, which is 'j'."></p>
+<p><img src="resources/letter-1-j.jpeg" class="img-fluid" alt="The first letter of a street sign, which is sans-serif black 'j'."></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
-<p><img src="resources/letter-2-o.png" class="img-fluid" alt="The first letter of a street sign, which is 'o'."></p>
+<p><img src="resources/letter-2-o.jpeg" class="img-fluid" alt="The first letter of a dirty street sign, which is a black serif 'o'."></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
-<p><img src="resources/letter-3-g.png" class="img-fluid" alt="The first letter of a street sign, which is 'g'."></p>
+<p><img src="resources/letter-3-g.jpeg" class="img-fluid" alt="The first letter of a wet street sign, which is black serif 'g'."></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
-<p><img src="resources/letter-4-o.png" class="img-fluid" alt="The first letter of a street sign, which is 'o'."></p>
+<p><img src="resources/letter-4-o.jpeg" class="img-fluid" alt="The first letter of a wet street sign, which is a black serif 'o'."></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 20.0%;justify-content: center;">
-<p><img src="resources/letter-5-n.png" class="img-fluid" alt="The first letter of a street sign, which is 'n'."></p>
+<p><img src="resources/letter-5-n.jpeg" class="img-fluid" alt="The first letter of a street sign, which is a thick black sans-serif 'n'."></p>
 </div>
 </div>
 </div>
@@ -257,7 +253,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ol>
 <p>I’m giving it a go, but with some personal stipulations to:</p>
 <ol type="1">
-<li>Stay within <a href="https://en.wikipedia.org/wiki/London_Borough_of_Enfield">my London borough</a>.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></li>
+<li>Stay within <a href="https://en.wikipedia.org/wiki/London_Borough_of_Enfield">my north-London borough of Enfield</a>.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></li>
 <li>Travel about a half-marathon distance (21.1 km) or less, ideally.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></li>
 <li>Not actually enter, because I don’t use Strava and have no interest in sweat-ridden selfies.</li>
 </ol>
@@ -338,7 +334,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>query <span class="ot">&lt;-</span> <span class="fu">get_hways</span>(<span class="st">"enfield uk"</span>, rx) </span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>(result <span class="ot">&lt;-</span> osmdata<span class="sc">::</span><span class="fu">osmdata_sf</span>(query))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
-<pre><code>Waiting 14.9992129802704 seconds</code></pre>
+<pre><code>Waiting 14.9997308254242 seconds</code></pre>
 </div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Object of class 'osmdata' with:
@@ -382,32 +378,41 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Then we can filter the geographic dataset for the geometries corresponding to our five sampled streets.</p>
+<p>Then we can filter the geographic dataset for the geometries corresponding to our five sampled streets. We can create a label with their name and visiting order too.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>street_lines <span class="ot">&lt;-</span> result<span class="sc">$</span>osm_lines[</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  result<span class="sc">$</span>osm_lines<span class="sc">$</span>name <span class="sc">%in%</span> tools<span class="sc">::</span><span class="fu">toTitleCase</span>(sampled),</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>street_lines<span class="sc">$</span>street_number <span class="ot">=</span> <span class="fu">match</span>(street_lines<span class="sc">$</span>name, tools<span class="sc">::</span><span class="fu">toTitleCase</span>(sampled))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>street_lines<span class="sc">$</span>label_text <span class="ot">=</span> <span class="fu">with</span>(street_lines, <span class="fu">paste0</span>(street_number, <span class="st">": "</span>, name))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>And finally put it together in a simple <a href="https://leafletjs.com/">Leaflet map</a> (hover for street names).</p>
+<p>And so here’s a bog-standard <a href="https://leafletjs.com/">Leaflet map</a> to show where they are.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>leaflet<span class="sc">::</span><span class="fu">leaflet</span>() <span class="sc">|&gt;</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  leaflet<span class="sc">::</span><span class="fu">addProviderTiles</span>(<span class="st">"OpenStreetMap.Mapnik"</span>) <span class="sc">|&gt;</span></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  leaflet<span class="sc">::</span><span class="fu">addPolygons</span>(</span>
 <span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> en_bound,</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">opacity =</span> <span class="fl">0.1</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  leaflet<span class="sc">::</span><span class="fu">addPolylines</span>(</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> street_lines,</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">weight =</span> <span class="dv">10</span>,</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">opacity =</span> <span class="fl">0.8</span>,</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="sc">~</span>name,</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">labelOptions =</span> <span class="fu">list</span>(<span class="st">"font-size"</span> <span class="ot">=</span> <span class="st">"12px"</span>)</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"black"</span>, </span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">opacity =</span> <span class="fl">0.5</span>,</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">fillOpacity =</span> <span class="dv">0</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  leaflet<span class="sc">::</span><span class="fu">addPolylines</span>(</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> street_lines,</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">weight =</span> <span class="dv">10</span>,</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">opacity =</span> <span class="fl">0.8</span>,</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">"red"</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="sc">~</span>label_text,</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">labelOptions =</span> leaflet<span class="sc">::</span><span class="fu">labelOptions</span>(</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>      <span class="at">style =</span> <span class="fu">list</span>(<span class="st">"font-size"</span> <span class="ot">=</span> <span class="st">"16px"</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <div class="leaflet html-widget html-fill-item" id="htmlwidget-a3af841e2b396157924e" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-a3af841e2b396157924e">{"x":{"options":{"crs":{"crsClass":"L.CRS.EPSG3857","code":null,"proj4def":null,"projectedBounds":null,"options":{}}},"calls":[{"method":"addProviderTiles","args":["OpenStreetMap.Mapnik",null,null,{"errorTileUrl":"","noWrap":false,"detectRetina":false}]},{"method":"addPolygons","args":[[[[{"lng":[-0.0838890947992951,-0.0620889586137036,-0.0489357742453957,-0.0333920793634692,-0.011918675972722,-0.0103284006308653,-0.009831423056554199,-0.0118372625696545,-0.0122596870547121,-0.0147800744979147,-0.0168090819163363,-0.0233926028915014,-0.0240246173705617,-0.0259377705220752,-0.0353224501907725,-0.0339466520484612,-0.041390716789704,-0.0674769277034504,-0.0855999001635884,-0.0974662374519385,-0.114451348824525,-0.115623936822363,-0.13870599645949,-0.144495116086128,-0.142033436761903,-0.132382695136261,-0.129093931888576,-0.138390317321999,-0.142287195835033,-0.152121725260164,-0.149867893303145,-0.154731838818758,-0.175562038131118,-0.185418360023203,-0.181960815257973,-0.176385934213631,-0.172473163038003,-0.163503792160564,-0.163493271974568,-0.149431383149735,-0.118204562432587,-0.105779139838692,-0.0838890947992951],"lat":[51.6899133868051,51.6829766795278,51.6840170093107,51.6824944721392,51.6808778146614,51.676664669463,51.6617704500407,51.6488475099899,51.6462286962719,51.6367387862758,51.6335288973903,51.6252784380583,51.6246439645404,51.6217428218387,51.6129842497683,51.6095038598729,51.6056467844159,51.6086398911521,51.6084732943909,51.6085174702093,51.6084025448945,51.6084221369268,51.6101857862517,51.6155090116222,51.6162803122325,51.6271929262389,51.632265448032,51.6365264455948,51.6393104418939,51.6458006760437,51.6488102884478,51.6555451442674,51.6605995779034,51.6635363042697,51.6686831946979,51.6726449807655,51.6730913561081,51.6859229089176,51.6881150787478,51.685509368477,51.6890661297212,51.6918756442007,51.6899133868051]}]]],null,null,{"interactive":true,"className":"","stroke":true,"color":"#03F","weight":5,"opacity":0.1,"fill":true,"fillColor":"#03F","fillOpacity":0.2,"smoothFactor":1,"noClip":false},null,null,null,{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]},{"method":"addPolylines","args":[[[[{"lng":[-0.1013812,-0.1009949,-0.1006087,-0.1005974,-0.1002868,-0.1002908,-0.1003684,-0.1003877,-0.10066,-0.100741,-0.1007845,-0.1008286,-0.1008463,-0.1008538,-0.100864,-0.1008662,-0.100802],"lat":[51.617662,51.6180084,51.6183548,51.6183712,51.6188211,51.6191257,51.6193066,51.6193508,51.619782,51.6199731,51.6200896,51.6202779,51.6205563,51.6206148,51.6210204,51.6213391,51.6216405]}]],[[{"lng":[-0.0469383,-0.0453811,-0.0444256,-0.0438112,-0.0433088],"lat":[51.6424095,51.6422719,51.6421827,51.6421391,51.6420928]}]],[[{"lng":[-0.0553449,-0.0549672,-0.0546649,-0.0544093],"lat":[51.6274162,51.6273363,51.6276975,51.6280076]}]],[[{"lng":[-0.0498088,-0.0488833],"lat":[51.6223755,51.6239498]}]],[[{"lng":[-0.1024645,-0.1024183,-0.1024097,-0.1024269,-0.1024869,-0.1025127,-0.1025127,-0.1024869,-0.102444,-0.1023839,-0.1023324,-0.1022724,-0.1022552,-0.1022234],"lat":[51.6622843,51.6622361,51.6621668,51.662071,51.6620178,51.6619699,51.6619326,51.6619006,51.661874,51.6618208,51.6617782,51.6617516,51.6617303,51.6616731]}]],[[{"lng":[-0.100802,-0.1007773,-0.1006301,-0.1004102],"lat":[51.6216405,51.6217234,51.6221517,51.6224958]}]],[[{"lng":[-0.1003921,-0.1003884,-0.10038],"lat":[51.6225259,51.6225306,51.6225412]}]],[[{"lng":[-0.1004102,-0.1003996,-0.1003921],"lat":[51.6224958,51.6225135,51.6225259]}]]],null,null,{"interactive":true,"className":"","stroke":true,"color":"#03F","weight":10,"opacity":0.8,"fill":false,"fillColor":"#03F","fillOpacity":0.2,"smoothFactor":1,"noClip":false},null,null,["New River Crescent","Orchard Road","Oxford Close","Granville Avenue","Jaycroft","New River Crescent","New River Crescent","New River Crescent"],{"font-size":"12px"},null]}],"limits":{"lat":[51.6056467844159,51.6918756442007],"lng":[-0.185418360023203,-0.009831423056554199]}},"evals":[],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-a3af841e2b396157924e">{"x":{"options":{"crs":{"crsClass":"L.CRS.EPSG3857","code":null,"proj4def":null,"projectedBounds":null,"options":{}}},"calls":[{"method":"addProviderTiles","args":["OpenStreetMap.Mapnik",null,null,{"errorTileUrl":"","noWrap":false,"detectRetina":false}]},{"method":"addPolygons","args":[[[[{"lng":[-0.0838890947992951,-0.0620889586137036,-0.0489357742453957,-0.0333920793634692,-0.011918675972722,-0.0103284006308653,-0.009831423056554199,-0.0118372625696545,-0.0122596870547121,-0.0147800744979147,-0.0168090819163363,-0.0233926028915014,-0.0240246173705617,-0.0259377705220752,-0.0353224501907725,-0.0339466520484612,-0.041390716789704,-0.0674769277034504,-0.0855999001635884,-0.0974662374519385,-0.114451348824525,-0.115623936822363,-0.13870599645949,-0.144495116086128,-0.142033436761903,-0.132382695136261,-0.129093931888576,-0.138390317321999,-0.142287195835033,-0.152121725260164,-0.149867893303145,-0.154731838818758,-0.175562038131118,-0.185418360023203,-0.181960815257973,-0.176385934213631,-0.172473163038003,-0.163503792160564,-0.163493271974568,-0.149431383149735,-0.118204562432587,-0.105779139838692,-0.0838890947992951],"lat":[51.6899133868051,51.6829766795278,51.6840170093107,51.6824944721392,51.6808778146614,51.676664669463,51.6617704500407,51.6488475099899,51.6462286962719,51.6367387862758,51.6335288973903,51.6252784380583,51.6246439645404,51.6217428218387,51.6129842497683,51.6095038598729,51.6056467844159,51.6086398911521,51.6084732943909,51.6085174702093,51.6084025448945,51.6084221369268,51.6101857862517,51.6155090116222,51.6162803122325,51.6271929262389,51.632265448032,51.6365264455948,51.6393104418939,51.6458006760437,51.6488102884478,51.6555451442674,51.6605995779034,51.6635363042697,51.6686831946979,51.6726449807655,51.6730913561081,51.6859229089176,51.6881150787478,51.685509368477,51.6890661297212,51.6918756442007,51.6899133868051]}]]],null,null,{"interactive":true,"className":"","stroke":true,"color":"black","weight":5,"opacity":0.5,"fill":true,"fillColor":"black","fillOpacity":0,"smoothFactor":1,"noClip":false},null,null,null,{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]},{"method":"addPolylines","args":[[[[{"lng":[-0.1013812,-0.1009949,-0.1006087,-0.1005974,-0.1002868,-0.1002908,-0.1003684,-0.1003877,-0.10066,-0.100741,-0.1007845,-0.1008286,-0.1008463,-0.1008538,-0.100864,-0.1008662,-0.100802],"lat":[51.617662,51.6180084,51.6183548,51.6183712,51.6188211,51.6191257,51.6193066,51.6193508,51.619782,51.6199731,51.6200896,51.6202779,51.6205563,51.6206148,51.6210204,51.6213391,51.6216405]}]],[[{"lng":[-0.0469383,-0.0453811,-0.0444256,-0.0438112,-0.0433088],"lat":[51.6424095,51.6422719,51.6421827,51.6421391,51.6420928]}]],[[{"lng":[-0.0553449,-0.0549672,-0.0546649,-0.0544093],"lat":[51.6274162,51.6273363,51.6276975,51.6280076]}]],[[{"lng":[-0.0498088,-0.0488833],"lat":[51.6223755,51.6239498]}]],[[{"lng":[-0.1024645,-0.1024183,-0.1024097,-0.1024269,-0.1024869,-0.1025127,-0.1025127,-0.1024869,-0.102444,-0.1023839,-0.1023324,-0.1022724,-0.1022552,-0.1022234],"lat":[51.6622843,51.6622361,51.6621668,51.662071,51.6620178,51.6619699,51.6619326,51.6619006,51.661874,51.6618208,51.6617782,51.6617516,51.6617303,51.6616731]}]],[[{"lng":[-0.100802,-0.1007773,-0.1006301,-0.1004102],"lat":[51.6216405,51.6217234,51.6221517,51.6224958]}]],[[{"lng":[-0.1003921,-0.1003884,-0.10038],"lat":[51.6225259,51.6225306,51.6225412]}]],[[{"lng":[-0.1004102,-0.1003996,-0.1003921],"lat":[51.6224958,51.6225135,51.6225259]}]]],null,null,{"interactive":true,"className":"","stroke":true,"color":"red","weight":10,"opacity":0.8,"fill":false,"fillColor":"red","fillOpacity":0.2,"smoothFactor":1,"noClip":false},null,null,["5: New River Crescent","4: Orchard Road","2: Oxford Close","3: Granville Avenue","1: Jaycroft","5: New River Crescent","5: New River Crescent","5: New River Crescent"],{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"style":{"font-size":"16px"},"className":"","sticky":true},null]}],"limits":{"lat":[51.6056467844159,51.6918756442007],"lng":[-0.185418360023203,-0.009831423056554199]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
+<p>The borough boundary is shown in black. The streets are red lines, which you can hover over for their visiting-order number and name.</p>
 </section>
 <section id="routing" class="level3">
 <h3 class="anchored" data-anchor-id="routing">Routing</h3>
@@ -426,30 +431,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-layout-panel" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<div class="quarto-figure quarto-figure-left">
-<figure class="figure">
-<p><img src="resources/street-1-j.png" class="img-fluid quarto-figure quarto-figure-left figure-img" alt="A UK street sign against a rhododendron bush. The street is 'Jaycroft'. The postcode outcode 'EN2' is printed in red in the lower-right."></p>
-</figure>
-</div>
+<p><img src="resources/street-1-j.jpeg" class="img-fluid" alt="A UK street sign against a rhododendron bush. The street is 'Jaycroft'. The postcode outcode 'EN2' is printed in red in the lower-right."></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img src="resources/street-2-o.png" class="img-fluid" alt="A grubby UK street sign against a wooden fence. The street is 'Oxford Close'. The postcode outcode 'N9' is printed in red in the lower-right. It looks like the borough logo might be missing from the left-hand side of the sign."></p>
+<p><img src="resources/street-2-o.jpeg" class="img-fluid" alt="A grubby UK street sign against a wooden fence. The street is 'Oxford Close'. The postcode outcode 'N9' is printed in red in the lower-right. It looks like the borough logo might be missing from the left-hand side of the sign."></p>
 </div>
 </div>
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img src="resources/street-3-g.png" class="img-fluid" alt="A UK street sign against a the wall of a cornershop with graffiti. The street is 'Granville Avenue'. The Enfield borough logo is printed in red on the left, which is the word 'Enfield' under the mythical enfield beast. The postcode outcode 'N9' is printed in red in the lower-right."></p>
+<p><img src="resources/street-3-g.jpeg" class="img-fluid" alt="A UK street sign against a the wall of a cornershop with graffiti. The street is 'Granville Avenue'. The Enfield borough logo is printed in red on the left, which is the word 'Enfield' under the mythical enfield beast. The postcode outcode 'N9' is printed in red in the lower-right."></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img src="resources/street-4-o.png" class="img-fluid" alt="A UK street sign against a wall, below a window. The street is 'Orchard Road'. The Enfield borough logo is printed in red on the left, which is the word 'Enfield' under the mythical enfield beast. The postcode outcode is 'EN3' is printed in red in the lower-right."></p>
+<p><img src="resources/street-4-o.jpeg" class="img-fluid" alt="A UK street sign against a wall, below a window. The street is 'Orchard Road'. The Enfield borough logo is printed in red on the left, which is the word 'Enfield' under the mythical enfield beast. The postcode outcode is 'EN3' is printed in red in the lower-right."></p>
 </div>
 </div>
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img src="resources/street-5-n.png" class="img-fluid" alt="A UK street sign on a brick wall. The street is called 'New River Crescent'. The postcode outcode 'N13' is printed in red in the lower-right."></p>
+<p><img src="resources/street-5-n.jpeg" class="img-fluid" alt="A UK street sign on a brick wall. The street is called 'New River Crescent'. The postcode outcode 'N13' is printed in red in the lower-right."></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img src="resources/street-6-star.png" class="img-fluid" alt="A UK street sign in front of a wooden fence, but the nameplate is missing. Some traces of paste are left on the sign post."></p>
+<p><img src="resources/street-6-star.jpeg" class="img-fluid" alt="A UK street sign in front of a wooden fence, but the nameplate is missing. Some traces of paste are left on the sign post."></p>
 </div>
 </div>
 </div>
@@ -472,7 +473,7 @@ Session info
 </summary>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
-<pre><code>Last rendered: 2026-12-20 14:57:24 GMT</code></pre>
+<pre><code>Last rendered: 2026-12-20 15:36:17 GMT</code></pre>
 </div>
 <div class="cell-output cell-output-stdout">
 <pre><code>R version 4.6.1 (2026-06-24)
